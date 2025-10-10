@@ -12,7 +12,7 @@ export default function Seguros() {
     const { currentVehicleData } = useVehicleDataContext();
     
     // Inicializar optionSelected con el valor de formData.tipoSeguro o "TodoRiesgo" (todo riesgo) por defecto
-    const [optionSelected, setOptionSelected] = React.useState(formData.tipoSeguro || "Obligatorios");
+    const [optionSelected, setOptionSelected] = React.useState(formData.tipoSeguro);
 
     // Mark this section as visited when the component mounts
     useEffect(() => {
