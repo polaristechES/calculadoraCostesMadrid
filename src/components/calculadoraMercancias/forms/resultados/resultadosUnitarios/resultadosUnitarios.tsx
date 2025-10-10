@@ -159,7 +159,7 @@ export default function ResultadosUnitarios(){
                     <ResultadosUnitariosDetallados />
                     <div className="p-4 flex justify-center gap-4 no-print">
                         <Button
-                            className="bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 shadow-md transition-all"
+                            className="bg-black bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 shadow-md transition-all"
                             onClick={() => setVistaDetallada(false)}
                         >
                             Resumen de resultados
