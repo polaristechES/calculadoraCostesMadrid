@@ -292,7 +292,7 @@ export default function ResultadosUnitarios(){
                     {/* Botones para acciones */}
                     <div className="p-6 bg-gray-50 border-t border-gray-200 flex flex-col md:flex-row justify-center items-center gap-4 no-print">
                         <Button
-                            className="bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 shadow-md transition-all w-full md:w-auto"
+                            className="bg-black bg-gradient-to-r from-primary-500 to-primary-600 text-white hover:from-primary-600 hover:to-primary-700 shadow-md transition-all w-full md:w-auto"
                             onClick={() => setVistaDetallada(true)}
                         >
                             Cálculo Detallado
