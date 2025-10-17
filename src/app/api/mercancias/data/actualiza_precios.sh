@@ -17,8 +17,8 @@ for archivo in *.csv; do
         {
             gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1)
 
-            if ($1 == "Dieta media") {
-                $2 = "13.31"
+            if ($1 == "Responsabilidad civil") {
+                $2 = "2236.91"
                 $3 = ""
             }
 
