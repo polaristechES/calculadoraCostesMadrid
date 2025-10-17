@@ -1,9 +1,9 @@
 #!/bin/bash
-# Script: actualiza_neumaticos.sh
+# Script: actualiza_dieta.sh
 # Objetivo:
 # - Buscar en todos los CSV del directorio la fila
-#   "Precio bruto neumaticos"
-# - Cambiar su valor a 747.90
+#   "Dieta media"
+# - Cambiar su valor a 13.31
 # - Mantener formato CSV original
 
 for archivo in *.csv; do
@@ -17,8 +17,8 @@ for archivo in *.csv; do
         {
             gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1)
 
-            if ($1 == "Precio bruto neumaticos") {
-                $2 = "747.90"
+            if ($1 == "Dieta media") {
+                $2 = "13.31"
                 $3 = ""
             }
 
