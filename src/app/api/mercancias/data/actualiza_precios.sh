@@ -1,9 +1,9 @@
 #!/bin/bash
-# Script: actualiza_conductor.sh
+# Script: actualiza_gasoleo.sh
 # Objetivo:
-# - Buscar en todos los CSV del directorio la fila:
-#   "Retribucion 1 conductor mecanico"
-# - Cambiar su valor (segunda columna) a 25574.30
+# - Buscar en todos los CSV del directorio la fila
+#   "Precio bruto gasoleo"
+# - Cambiar su valor a 1.10
 # - Mantener formato CSV original
 
 for archivo in *.csv; do
@@ -17,8 +17,8 @@ for archivo in *.csv; do
         {
             gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1)
 
-            if ($1 == "Retribucion 1 conductor mecanico") {
-                $2 = "25574.30"
+            if ($1 == "Precio bruto gasoleo") {
+                $2 = "1.10"
                 $3 = ""
             }
 
