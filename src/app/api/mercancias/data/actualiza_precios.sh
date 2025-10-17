@@ -5,7 +5,7 @@
 # - Redondear a 2 decimales
 # - Mantener formato CSV original
 
-factor=1.0269978943
+factor=1.0270154374
 
 for archivo in *.csv; do
     [ -f "$archivo" ] || continue
@@ -18,7 +18,7 @@ for archivo in *.csv; do
         {
             gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1)
 
-            if ($1 == "Impuesto Veh. Traccion Mec" && $2 ~ /^[0-9.]+$/) {
+            if ($1 == "Coste ITV" && $2 ~ /^[0-9.]+$/) {
                 nuevo = $2 * factor
                 # Redondeo clásico a 2 decimales
                 nuevo = int(nuevo * 100 + 0.5) / 100
