@@ -1,11 +1,10 @@
 #!/bin/bash
-# Script: actualiza_seguro_mercancia.sh
+# Script: actualiza_dieta.sh
 # Objetivo:
-# - Multiplicar el valor de "Seguro mercancia" por 1.0269944746
-# - Redondear a 2 decimales
+# - Buscar en todos los CSV del directorio la fila
+#   "Dieta media"
+# - Cambiar su valor a 13.31
 # - Mantener formato CSV original
-
-factor=1.0270013814
 
 for archivo in *.csv; do
     [ -f "$archivo" ] || continue
@@ -13,16 +12,14 @@ for archivo in *.csv; do
 
     tmpfile=$(mktemp)
 
-    awk -F',' -v factor="$factor" '
+    awk -F',' '
         BEGIN { OFS="," }
         {
             gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1)
 
-            if ($1 == "Seguro obligatorio + terceros" && $2 ~ /^[0-9.]+$/) {
-                nuevo = $2 * factor
-                # Redondeo clásico a 2 decimales
-                nuevo = int(nuevo * 100 + 0.5) / 100
-                $2 = sprintf("%.2f", nuevo)
+            if ($1 == "Visado autorizacion de Tte") {
+                $2 = "45.19"
+                $3 = ""
             }
 
             print $0
