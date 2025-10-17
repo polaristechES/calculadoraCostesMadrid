@@ -1,9 +1,10 @@
 #!/bin/bash
-
-# Multiplica los valores de "Precio venta sin IVA" en todos los CSV del directorio.
-# Factor = 1 + 0.0580000085
-
-factor=1.0580000085
+# Script: actualiza_conductor.sh
+# Objetivo:
+# - Buscar en todos los CSV del directorio la fila:
+#   "Retribucion 1 conductor mecanico"
+# - Cambiar su valor (segunda columna) a 25574.30
+# - Mantener formato CSV original
 
 for archivo in *.csv; do
     [ -f "$archivo" ] || continue
@@ -11,29 +12,17 @@ for archivo in *.csv; do
 
     tmpfile=$(mktemp)
 
-    awk -v factor="$factor" '
+    awk -F',' '
         BEGIN { OFS="," }
         {
-            # Si la línea comienza con "Precio venta sin IVA,"
-            if ($0 ~ /^Precio venta sin IVA,/) {
-                split($0, a, ",")
-                printf "%s", a[1]
+            gsub(/^[[:space:]]+|[[:space:]]+$/, "", $1)
 
-                for (i=2; i<=length(a); i++) {
-                    if (a[i] ~ /^[0-9.]+$/) {
-                        nuevo = a[i] * factor
-                        # Redondeo clásico a 2 decimales:
-                        nuevo = int(nuevo * 100 + 0.5) / 100
-                        # Aseguramos formato con 2 decimales
-                        printf ",%.2f", nuevo
-                    } else {
-                        printf ",%s", a[i]
-                    }
-                }
-                printf "\n"
-            } else {
-                print $0
+            if ($1 == "Retribucion 1 conductor mecanico") {
+                $2 = "25574.30"
+                $3 = ""
             }
+
+            print $0
         }
     ' "$archivo" > "$tmpfile"
 

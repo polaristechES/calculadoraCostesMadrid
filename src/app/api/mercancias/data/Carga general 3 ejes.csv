@@ -7,19 +7,17 @@ Kilometraje anual,50000
 % Kilometraje anual vacio,22.22
 Horas anuales trabajadas,1768
 Dias de actividad,221
-Precio venta sin IVA (Cabeza tractora),78003.54
-Precio venta sin IVA (Semirremolque),11404.02
-Dto. Medio sobre tarifa (Cabeza tractora),4
-Dto. Medio sobre tarifa (Semirremolque),4
-Valor residual % (Cabeza tractora),10
-Valor residual % (Semirremolque),10
-Periodo amortizacion (Cabeza tractora),10
-Periodo amortizacion (Semirremolque),10
+,Cabeza tractora o camion,Semirremolque o carrozado
+Precio venta sin IVA,82527.75,12065.45
+Dto. Medio sobre tarifa,4,4
+Valor residual %,10,10
+Periodo amortizacion,10,10
+,,
 Veh. Cuantia a financiar,70
 Periodo a financiar,5
 Tipo interes anual,5.8
 Seguridad social empresa %,39.4
-Retribucion 1 conductor mecanico,24901.95
+Retribucion 1 conductor mecanico,25574.30,
 Plus de asistencia,0
 Visado autorizacion de Tte,44
 Impuesto Veh. Traccion Mec,364.25
