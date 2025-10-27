@@ -6,7 +6,6 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const vehicleName = searchParams.get('vehicleName');
 
-    console.log('API Route: Vehicle name requested:', vehicleName);
 
     if (!vehicleName) {
       console.error('API Route: Vehicle name is required');
@@ -26,11 +25,9 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    console.log('API Route: Loading data from file:', fileName);
     const vehicleData = parseVehicleCsvFile(fileName);
     
     // Log the data to console as requested
-    console.log('Vehicle Data from CSV:', vehicleData);
     
     return NextResponse.json({ data: vehicleData });
   } catch (error) {
