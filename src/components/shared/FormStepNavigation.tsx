@@ -20,7 +20,7 @@ export default function FormStepNavigation({
   className = ""
 }: FormStepNavigationProps) {
   return (
-    <div className={`flex justify-between mt-6 ${className}`}>
+    <div className={`flex justify-center mt-10 xl:gap-175 lg:gap-125 md:gap-75 sm:gap-25 ${className}`}>
       {!isFirstStep ? (
         <Button
           variant="outline"
