@@ -98,7 +98,7 @@ export default function CalculoCosteTransportes() {
                     />
                 </NavigationLeftBar>
             </div>
-            <div id="form" className="w-full p-4 mb-20">
+            <div id="form" className="w-full p-4 mb-30">
                 <RenderForm index={viewIndex} />
                 
                 {/* Form step navigation buttons */}
