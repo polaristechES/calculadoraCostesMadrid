@@ -31,7 +31,28 @@ export default function ResultadosPorServicio({
     const { currentBusData } = useTransportDataContext();
     const resultadosRef = useRef<HTMLDivElement>(null);
     const graficoRef = useRef<HTMLDivElement>(null);
+    const { selectedBusType } = useTransportDataContext();
 
+
+    const matchType = (busType: string) => {
+        console.log('Matching bus type for:', busType);
+        switch (busType) {
+            case "Menos de 22":
+                return "menos de 22";
+                break;
+            case "De 22 a 35":
+                return "22 a 35";
+                break;
+            case "De 36 a 55":
+                return "36 a 55";
+                break;
+            case "Mas de 55":
+                return "más de 55";
+                break;
+            default:
+                return "menos de 22";
+        }
+    }
     // Calcular costes por km
     const calcularCostesPorKm = () => {
         if (!formData || !currentBusData) {
@@ -152,7 +173,7 @@ Resultado del cálculo de costes
 ---------------------------------------
 Costes calculados para un servicio de:
 ${kilometrosTrayecto} km con pasajeros, ${kilometrosPosicionamiento} km de posicionamiento, y ${horasServicio} horas,
-en un vehículo de ${tipoVehiculo} plazas.
+en un vehículo de ${matchType(selectedBusType)} plazas.
 
 Coste total del trayecto: ${costesServicio.costeTotalServicio.toFixed(2)} euros (100%)
 
@@ -407,7 +428,7 @@ Costes generales: (${porcGenerales.toFixed(1)}%) ${totalGenerales.toFixed(2)} eu
                     <div className="text-sm mb-4 border-b border-dashed border-gray-300 pb-2">
                         <p>Costes calculados para un servicio de:</p>
                         <p>{kilometrosTrayecto} km con pasajeros, {kilometrosPosicionamiento} km de posicionamiento, y {horasServicio} horas,</p>
-                        <p>en un vehículo de {tipoVehiculo} plazas.</p>
+                        <p>en un vehículo de {matchType(selectedBusType)} plazas.</p>
                     </div>
 
                     <div className="flex justify-between font-semibold mb-2">
@@ -479,9 +500,6 @@ Costes generales: (${porcGenerales.toFixed(1)}%) ${totalGenerales.toFixed(2)} eu
                     ref={graficoRef}
                     className="w-full md:w-1/2 print-width-half p-5 flex flex-col bg-white"
                 >
-                    <div className="text-center text-blue-700 font-semibold mb-4">
-                        <a href="#" className="underline hover:text-blue-800">Distribución de costes</a>
-                    </div>
 
                     {/* Gráfico de tipo pie */}
                     <div className="flex-grow flex items-center justify-center">

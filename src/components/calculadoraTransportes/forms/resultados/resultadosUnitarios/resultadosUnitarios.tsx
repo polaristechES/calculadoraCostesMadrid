@@ -30,8 +30,29 @@ export default function ResultadosUnitarios({
 }: ResultadosUnitariosProps) {
     const { formData } = useTransportesForm();
     const { currentBusData } = useTransportDataContext();
+    const { selectedBusType } = useTransportDataContext();
     const resultadosRef = useRef<HTMLDivElement>(null);
     const graficoRef = useRef<HTMLDivElement>(null);
+
+    const matchType = (busType: string) => {
+        console.log('Matching bus type for:', busType);
+        switch (busType) {
+            case "Menos de 22":
+                return "menos de 22";
+                break;
+            case "De 22 a 35":
+                return "22 a 35";
+                break;
+            case "De 36 a 55":
+                return "36 a 55";
+                break;
+            case "Mas de 55":
+                return "más de 55";
+                break;
+            default:
+                return "menos de 22";
+        }
+    }
 
     // Calcular costes por km
     const calcularCostesPorKm = () => {
@@ -103,18 +124,11 @@ export default function ResultadosUnitarios({
     const porcKilometricos = costeTotal > 0 ? (totalCostesKm / costeTotal) * 100 : 0;
     const porcHorarios = costeTotal > 0 ? (totalCostesHora / costeTotal) * 100 : 0;
     const porcGenerales = costeTotal > 0 ? (costesGenerales / costeTotal) * 100 : 0;
-    
+
     // Aseguramos que los ángulos se dibujan correctamente (en la referencia hay una orientación específica)
     // Valores para la visualización SVG (ajustados para coincidir con la imagen de referencia)
-    const svgAngleStart = -Math.PI/2; // Comenzamos desde arriba (equivalente a -90 grados)
+    const svgAngleStart = -Math.PI / 2; // Comenzamos desde arriba (equivalente a -90 grados)
 
-    // Fecha actual para el encabezado
-    const currentYear = new Date().getFullYear();
-
-    // Tipo de vehículo
-    const tipoVehiculo = currentBusData ?
-        (typeof currentBusData['Tipo'] === 'string' ? currentBusData['Tipo'] : 'menos de 22') :
-        'menos de 22';
 
     // Funciones para copiar al portapapeles
     const copiarTexto = () => {
@@ -126,7 +140,7 @@ Resultado del cálculo de costes
 Costes unitarios por vehículo
 calculados para un servicio de:
 ${kilometrosTrayecto} km con pasajeros, ${kilometrosPosicionamiento} km de posicionamiento, y ${horasServicio} horas,
-en un vehículo de ${tipoVehiculo} plazas.
+en un vehículo de ${matchType(selectedBusType)} plazas.
 
 Costes por km:       ${costeKmTotal.toFixed(2)} euros
 Costes por hora:     ${costeHoraTotal.toFixed(2)} euros
@@ -151,7 +165,7 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
         try {
             // Obtenemos la referencia al SVG directamente dentro de graficoRef
             if (!graficoRef.current) return;
-            
+
             // Encontrar el SVG dentro del graficoRef
             const svgElement = graficoRef.current.querySelector('svg');
             if (!svgElement) {
@@ -159,98 +173,98 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
                 alert('Error al copiar el gráfico');
                 return;
             }
-            
+
             // Crear un SVG nuevo con el contenido exacto que queremos (evitar variables CSS)
             const newSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             newSvg.setAttribute('width', '600');  // Más grande para mejor calidad
             newSvg.setAttribute('height', '600');
             newSvg.setAttribute('viewBox', '0 0 200 200');
-            
+
             // Recrear manualmente el gráfico con colores RGB explícitos
             // 1. Círculo base
             const baseCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
             baseCircle.setAttribute('cx', '100');
             baseCircle.setAttribute('cy', '100');
             baseCircle.setAttribute('r', '80');
-            baseCircle.setAttribute('fill', '#FFFFFF'); 
+            baseCircle.setAttribute('fill', '#FFFFFF');
             baseCircle.setAttribute('stroke', '#cccccc');
             baseCircle.setAttribute('stroke-width', '1');
             newSvg.appendChild(baseCircle);
-            
+
             // 2. Sector Kilométricos (rojo)
             const sectorKm = document.createElementNS('http://www.w3.org/2000/svg', 'path');
             sectorKm.setAttribute('d', `M 100 100 
                                    L 100 20 
                                    A 80 80 0 ${porcKilometricos > 50 ? 1 : 0} 1 
-                                   ${100 + 80 * Math.cos(-Math.PI/2 + (porcKilometricos / 100) * Math.PI * 2)} 
-                                   ${100 + 80 * Math.sin(-Math.PI/2 + (porcKilometricos / 100) * Math.PI * 2)} 
+                                   ${100 + 80 * Math.cos(-Math.PI / 2 + (porcKilometricos / 100) * Math.PI * 2)} 
+                                   ${100 + 80 * Math.sin(-Math.PI / 2 + (porcKilometricos / 100) * Math.PI * 2)} 
                                    Z`);
             sectorKm.setAttribute('fill', '#FF0000');
             sectorKm.setAttribute('stroke', '#FFFFFF');
             sectorKm.setAttribute('stroke-width', '1');
             newSvg.appendChild(sectorKm);
-            
+
             // 3. Sector Horarios (verde)
             const sectorHoras = document.createElementNS('http://www.w3.org/2000/svg', 'path');
             sectorHoras.setAttribute('d', `M 100 100 
-                                     L ${100 + 80 * Math.cos(-Math.PI/2 + (porcKilometricos / 100) * Math.PI * 2)} 
-                                     ${100 + 80 * Math.sin(-Math.PI/2 + (porcKilometricos / 100) * Math.PI * 2)} 
+                                     L ${100 + 80 * Math.cos(-Math.PI / 2 + (porcKilometricos / 100) * Math.PI * 2)} 
+                                     ${100 + 80 * Math.sin(-Math.PI / 2 + (porcKilometricos / 100) * Math.PI * 2)} 
                                      A 80 80 0 ${porcHorarios > 50 ? 1 : 0} 1 
-                                     ${100 + 80 * Math.cos(-Math.PI/2 + ((porcKilometricos + porcHorarios) / 100) * Math.PI * 2)} 
-                                     ${100 + 80 * Math.sin(-Math.PI/2 + ((porcKilometricos + porcHorarios) / 100) * Math.PI * 2)} 
+                                     ${100 + 80 * Math.cos(-Math.PI / 2 + ((porcKilometricos + porcHorarios) / 100) * Math.PI * 2)} 
+                                     ${100 + 80 * Math.sin(-Math.PI / 2 + ((porcKilometricos + porcHorarios) / 100) * Math.PI * 2)} 
                                      Z`);
             sectorHoras.setAttribute('fill', '#00FF00');
             sectorHoras.setAttribute('stroke', '#FFFFFF');
             sectorHoras.setAttribute('stroke-width', '1');
             newSvg.appendChild(sectorHoras);
-            
+
             // 4. Sector Generales (azul)
             const sectorGenerales = document.createElementNS('http://www.w3.org/2000/svg', 'path');
             sectorGenerales.setAttribute('d', `M 100 100 
-                                        L ${100 + 80 * Math.cos(-Math.PI/2 + ((porcKilometricos + porcHorarios) / 100) * Math.PI * 2)} 
-                                        ${100 + 80 * Math.sin(-Math.PI/2 + ((porcKilometricos + porcHorarios) / 100) * Math.PI * 2)} 
+                                        L ${100 + 80 * Math.cos(-Math.PI / 2 + ((porcKilometricos + porcHorarios) / 100) * Math.PI * 2)} 
+                                        ${100 + 80 * Math.sin(-Math.PI / 2 + ((porcKilometricos + porcHorarios) / 100) * Math.PI * 2)} 
                                         A 80 80 0 ${porcGenerales > 50 ? 1 : 0} 1 
-                                        ${100 + 80 * Math.cos(-Math.PI/2 + ((porcKilometricos + porcHorarios + porcGenerales) / 100) * Math.PI * 2)} 
-                                        ${100 + 80 * Math.sin(-Math.PI/2 + ((porcKilometricos + porcHorarios + porcGenerales) / 100) * Math.PI * 2)} 
+                                        ${100 + 80 * Math.cos(-Math.PI / 2 + ((porcKilometricos + porcHorarios + porcGenerales) / 100) * Math.PI * 2)} 
+                                        ${100 + 80 * Math.sin(-Math.PI / 2 + ((porcKilometricos + porcHorarios + porcGenerales) / 100) * Math.PI * 2)} 
                                         Z`);
             sectorGenerales.setAttribute('fill', '#0000FF');
             sectorGenerales.setAttribute('stroke', '#FFFFFF');
             sectorGenerales.setAttribute('stroke-width', '1');
             newSvg.appendChild(sectorGenerales);
-            
+
             // Eliminado el título para copiar solo el gráfico sin texto
-            
+
             // Convertir el SVG a una cadena
             const serializer = new XMLSerializer();
             const svgString = serializer.serializeToString(newSvg);
-            
+
             // Crear un blob con el SVG
             const blob = new Blob([svgString], { type: 'image/svg+xml' });
-            
+
             // Crear un canvas y dibujar el SVG en él
             const img = new Image();
             const url = URL.createObjectURL(blob);
-            
-            img.onload = function() {
+
+            img.onload = function () {
                 // Crear un canvas
                 const canvas = document.createElement('canvas');
                 canvas.width = 600;
                 canvas.height = 600;
                 const ctx = canvas.getContext('2d');
-                
+
                 if (!ctx) {
                     console.error('No se pudo obtener el contexto del canvas');
                     alert('Error al copiar el gráfico');
                     return;
                 }
-                
+
                 // Dibujar fondo blanco
                 ctx.fillStyle = '#FFFFFF';
                 ctx.fillRect(0, 0, canvas.width, canvas.height);
-                
+
                 // Dibujar la imagen SVG
                 ctx.drawImage(img, 0, 0);
-                
+
                 // Convertir el canvas a un blob para copiar al portapapeles
                 canvas.toBlob((imgBlob) => {
                     if (!imgBlob) {
@@ -258,7 +272,7 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
                         alert('Error al copiar el gráfico');
                         return;
                     }
-                    
+
                     // Intentar copiar al portapapeles
                     try {
                         const clipboardItem = new ClipboardItem({ 'image/png': imgBlob });
@@ -268,7 +282,7 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
                             })
                             .catch((err) => {
                                 console.error('Error al copiar al portapapeles:', err);
-                                
+
                                 // Fallback: descargar la imagen
                                 const imgUrl = URL.createObjectURL(imgBlob);
                                 const link = document.createElement('a');
@@ -277,12 +291,12 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
                                 document.body.appendChild(link);
                                 link.click();
                                 document.body.removeChild(link);
-                                
+
                                 alert('No se pudo copiar directamente. Se ha descargado el gráfico como imagen.');
                             });
                     } catch (err) {
                         console.error('Error al usar ClipboardItem:', err);
-                        
+
                         // Fallback para navegadores que no soportan clipboard API
                         const imgUrl = URL.createObjectURL(imgBlob);
                         const link = document.createElement('a');
@@ -291,15 +305,15 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
                         document.body.appendChild(link);
                         link.click();
                         document.body.removeChild(link);
-                        
+
                         alert('No se pudo copiar directamente. Se ha descargado el gráfico como imagen.');
                     }
                 }, 'image/png', 1.0);
-                
+
                 // Liberar recursos
                 URL.revokeObjectURL(url);
             };
-            
+
             img.src = url;
         } catch (error) {
             console.error('Error al capturar el gráfico:', error);
@@ -311,21 +325,21 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
         // Añadir clases temporales para impresión
         const container = document.querySelector('.mx-auto.max-w-\\[1000px\\]');
         const buttons = document.querySelectorAll('button');
-        
+
         if (container) {
             container.classList.add('print-container');
-            
+
             // Guardar el estado original del flex-direction
             const flexContainers = document.querySelectorAll('.flex.flex-col.md\\:flex-row');
             flexContainers.forEach(el => {
                 el.classList.add('print-flex-row');
             });
-            
+
             // Ocultar todos los botones durante la impresión
             buttons.forEach(btn => {
                 btn.classList.add('no-print');
             });
-            
+
             // Configurar altura máxima para componentes gráficos
             const chartContainers = document.querySelectorAll('[data-highcharts-chart]');
             chartContainers.forEach(chart => {
@@ -335,10 +349,10 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
                     parent.classList.add('chart-container');
                 }
             });
-            
+
             // Disparar la impresión
             window.print();
-            
+
             // Restaurar clases después de imprimir
             setTimeout(() => {
                 container.classList.remove('print-container');
@@ -382,7 +396,7 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
                         <p>Costes unitarios por vehículo</p>
                         <p>calculados para un servicio de:</p>
                         <p>{kilometrosTrayecto} km con pasajeros, {kilometrosPosicionamiento} km de posicionamiento, y {horasServicio} horas,</p>
-                        <p>en un vehículo de {tipoVehiculo} plazas.</p>
+                        <p>en un vehículo de {matchType(selectedBusType)} plazas.</p>
                     </div>
 
                     <div className="mb-4">
@@ -429,7 +443,7 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
                     className="w-full md:w-1/2 print-width-half p-5 flex flex-col bg-white"
                 >
                     <div className="text-center text-blue-700 font-semibold mb-4">
-                        <a href="#" className="underline hover:text-blue-800">Distribución de costes</a>
+                        <span className="hover:text-blue-800">Distribución de costes</span>
                     </div>
 
                     {/* Gráfico de tipo pie */}
@@ -439,21 +453,21 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
                             <svg viewBox="0 0 200 200" className="w-56 h-56 mx-auto mb-4">
                                 {/* Dibujamos un círculo con sectores planos */}
                                 <circle cx="100" cy="100" r="80" fill="white" stroke="#ccc" strokeWidth="1" />
-                                
+
                                 {/* Sectores del gráfico según porcentajes exactos */}
                                 {/* Utilizamos los cálculos de coordenadas polares para dibujar los sectores */}
-                                <path 
+                                <path
                                     d={`M 100 100 
                                         L 100 20 
                                         A 80 80 0 ${porcKilometricos > 50 ? 1 : 0} 1 
                                         ${100 + 80 * Math.cos(svgAngleStart + (porcKilometricos / 100) * Math.PI * 2)} 
                                         ${100 + 80 * Math.sin(svgAngleStart + (porcKilometricos / 100) * Math.PI * 2)} 
                                         Z`}
-                                    fill="#FF0000" 
-                                    stroke="white" 
+                                    fill="#FF0000"
+                                    stroke="white"
                                     strokeWidth="1"
                                 />
-                                <path 
+                                <path
                                     d={`M 100 100 
                                         L ${100 + 80 * Math.cos(svgAngleStart + (porcKilometricos / 100) * Math.PI * 2)} 
                                         ${100 + 80 * Math.sin(svgAngleStart + (porcKilometricos / 100) * Math.PI * 2)} 
@@ -461,11 +475,11 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
                                         ${100 + 80 * Math.cos(svgAngleStart + ((porcKilometricos + porcHorarios) / 100) * Math.PI * 2)} 
                                         ${100 + 80 * Math.sin(svgAngleStart + ((porcKilometricos + porcHorarios) / 100) * Math.PI * 2)} 
                                         Z`}
-                                    fill="#00FF00" 
-                                    stroke="white" 
+                                    fill="#00FF00"
+                                    stroke="white"
                                     strokeWidth="1"
                                 />
-                                <path 
+                                <path
                                     d={`M 100 100 
                                         L ${100 + 80 * Math.cos(svgAngleStart + ((porcKilometricos + porcHorarios) / 100) * Math.PI * 2)} 
                                         ${100 + 80 * Math.sin(svgAngleStart + ((porcKilometricos + porcHorarios) / 100) * Math.PI * 2)} 
@@ -473,8 +487,8 @@ TOTAL:               ${costeTotal.toFixed(2)} euros
                                         ${100 + 80 * Math.cos(svgAngleStart + ((porcKilometricos + porcHorarios + porcGenerales) / 100) * Math.PI * 2)} 
                                         ${100 + 80 * Math.sin(svgAngleStart + ((porcKilometricos + porcHorarios + porcGenerales) / 100) * Math.PI * 2)} 
                                         Z`}
-                                    fill="#0000FF" 
-                                    stroke="white" 
+                                    fill="#0000FF"
+                                    stroke="white"
                                     strokeWidth="1"
                                 />
                             </svg>
