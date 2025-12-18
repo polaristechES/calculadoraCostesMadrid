@@ -25,10 +25,10 @@ export default function ResultadosUnitariosDetallados() {
         const precioTotal = precioNetoCabezaTractora + precioNetoSemiRemolque
         const amortizacionAnual = costeAnualAmortizacion(
             precioNetoCabezaTractora,
-            formData.valorResidualPorcentajeCabezaTractora!,
-            formData.periodoAmortizacionCabezaTractora!,
             precioNetoSemiRemolque,
+            formData.valorResidualPorcentajeCabezaTractora!,
             formData.valorResidualPorcentajeRemolque!,
+            formData.periodoAmortizacionCabezaTractora!,
             formData.periodoAmortizacionRemolque!
         )
         const financiacion = costeAnualFinanciacion(formData.cuantiaAFinanciar!/100 * precioTotal, formData.tipoInteresAnual!, formData.periodoAFinanciar!)

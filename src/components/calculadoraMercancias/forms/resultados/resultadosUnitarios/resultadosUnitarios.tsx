@@ -28,10 +28,10 @@ export default function ResultadosUnitarios(){
         const precioTotal = precioNetoCabezaTractora + precioNetoSemiRemolque
         const amortizacionAnual = costeAnualAmortizacion(
             precioNetoCabezaTractora,
-            formData.valorResidualPorcentajeCabezaTractora!,
-            formData.periodoAmortizacionCabezaTractora!,
             precioNetoSemiRemolque,
+            formData.valorResidualPorcentajeCabezaTractora!,
             formData.valorResidualPorcentajeRemolque!,
+            formData.periodoAmortizacionCabezaTractora!,
             formData.periodoAmortizacionRemolque!
         )
         const financiacion = costeAnualFinanciacion(formData.cuantiaAFinanciar!/100 * precioTotal, formData.tipoInteresAnual!, formData.periodoAFinanciar!)
@@ -103,6 +103,11 @@ export default function ResultadosUnitarios(){
         const costesFijosPorDia = costesFijos.costeFijoTotal / diasActividad;
         const costesFijosPorHora = costesFijos.costeFijoTotal / horasAnuales;
         
+        // Costes unitarios totales (fijos + variables) - como en el Observatorio
+        const costeTotalPorKm = costesDirectosPorKm;  // Ya es fijos + variables por km
+        const costeTotalPorDia = (costesFijos.costeFijoTotal + costesVariables.costeVariableTotal) / diasActividad;
+        const costeTotalPorHora = (costesFijos.costeFijoTotal + costesVariables.costeVariableTotal) / horasAnuales;
+        
         return {
             kilometrosAnuales,
             serviciosAnuales,
@@ -123,6 +128,12 @@ export default function ResultadosUnitarios(){
             costesTiempo: {
                 fijosPorDia: costesFijosPorDia,
                 fijosPorHora: costesFijosPorHora
+            },
+            // Costes unitarios totales (como en el Observatorio)
+            costesUnitarios: {
+                porDia: costeTotalPorDia,
+                porHora: costeTotalPorHora,
+                porKm: costeTotalPorKm
             }
         };
     }
