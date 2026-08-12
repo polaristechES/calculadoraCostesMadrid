@@ -69,6 +69,16 @@ export default function DatosDelVehiculo() {
                                 ? currentBusData['Vida util del vehiculo'] 
                                 : 0}
                         />
+                        <FormInput 
+                            label="Valor residual del vehículo (%):" 
+                            name="valorResidual"
+                            value={formData.valorResidual}
+                            onChange={handleInputChange}
+                            error={getErrorMessage('valorResidual')}
+                            defaultValue={currentBusData && typeof currentBusData['Valor residual (%)'] === 'number' 
+                                ? currentBusData['Valor residual (%)'] 
+                                : 0}
+                        />
                     </form>
                 </div>
             </SectionContainer>

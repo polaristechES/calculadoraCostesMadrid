@@ -140,6 +140,7 @@ export function TransportesFormProvider({ children }: { children: React.ReactNod
         const datosVehiculo = {
           costeDeAdquisicion: formData.costeDeAdquisicion,
           vidaUtil: formData.vidaUtil,
+          valorResidual: formData.valorResidual,
           costeFinanciacionTAE: formData.costeFinanciacionTAE,
           plazoFinanciacion: formData.plazoFinanciacion,
           mantenimientoAnual: formData.mantenimientoAnual,
@@ -150,6 +151,7 @@ export function TransportesFormProvider({ children }: { children: React.ReactNod
         const hasAllFields = 
           datosVehiculo.costeDeAdquisicion !== undefined && 
           datosVehiculo.vidaUtil !== undefined && 
+          datosVehiculo.valorResidual !== undefined && 
           datosVehiculo.costeFinanciacionTAE !== undefined && 
           datosVehiculo.plazoFinanciacion !== undefined && 
           datosVehiculo.mantenimientoAnual !== undefined && 
@@ -176,7 +178,7 @@ export function TransportesFormProvider({ children }: { children: React.ReactNod
         setValidationErrors(prev => ({ ...prev, datosVehiculo: error }));
       }
     }
-  }, [formData.costeDeAdquisicion, formData.vidaUtil, formData.costeFinanciacionTAE, 
+  }, [formData.costeDeAdquisicion, formData.vidaUtil, formData.valorResidual, formData.costeFinanciacionTAE, 
       formData.plazoFinanciacion, formData.mantenimientoAnual, formData.seguroAnual, 
       visitedSections.datosVehiculo]);
   

@@ -18,7 +18,6 @@ export default function Resultados() {
     const [optionSelected, setOptionSelected] = useState("option-one");
     const [servicioData, setServicioData] = useState({
         kilometrosTrayecto: undefined,
-        kilometrosPosicionamiento: undefined,
         horasServicio: undefined
     });
     const [modalOpen, setModalOpen] = useState(false);
@@ -40,13 +39,11 @@ export default function Resultados() {
         if (optionSelected == "option-one") {
             return <ResultadosUnitarios 
                 kilometrosTrayecto={servicioData.kilometrosTrayecto}
-                kilometrosPosicionamiento={servicioData.kilometrosPosicionamiento}
                 horasServicio={servicioData.horasServicio}
             />
         } else {
             return <ResultadosPorServicio
                 kilometrosTrayecto={servicioData.kilometrosTrayecto}
-                kilometrosPosicionamiento={servicioData.kilometrosPosicionamiento}
                 horasServicio={servicioData.horasServicio}
             />
         }
@@ -95,19 +92,15 @@ export default function Resultados() {
                                         defaultValue={0}
                                     />
                                     <FormInput
-                                        label="Km de posicionamiento (vacío):"
-                                        name="kilometrosPosicionamiento"
-                                        value={servicioData.kilometrosPosicionamiento}
-                                        onChange={handleInputChange}
-                                        defaultValue={0}
-                                    />
-                                    <FormInput
                                         label="Horas del servicio:"
                                         name="horasServicio"
                                         value={servicioData.horasServicio}
                                         onChange={handleInputChange}
                                         defaultValue={0}
                                     />
+                                    <p className="text-xs text-gray-500 -mt-2">
+                                        A este servicio se le sumará automáticamente el &quot;Toma y deje&quot; fijo (30 km / 1,5 horas).
+                                    </p>
                                 </>
 
                                 {/* Mensajes de error para valores negativos o no ingresados */}
@@ -118,14 +111,7 @@ export default function Resultados() {
                                     {servicioData.kilometrosTrayecto !== undefined && servicioData.kilometrosTrayecto < 0 && (
                                         <p className="text-red-500 text-sm">Los kilómetros del trayecto no pueden ser negativos.</p>
                                     )}
-                                    
-                                    {(servicioData.kilometrosPosicionamiento === undefined || servicioData.kilometrosPosicionamiento === null) && (
-                                        <p className="text-red-500 text-sm">Debe ingresar los kilómetros de posicionamiento.</p>
-                                    )}
-                                    {servicioData.kilometrosPosicionamiento !== undefined && servicioData.kilometrosPosicionamiento < 0 && (
-                                        <p className="text-red-500 text-sm">Los kilómetros de posicionamiento no pueden ser negativos.</p>
-                                    )}
-                                    
+
                                     {(servicioData.horasServicio === undefined || servicioData.horasServicio === null) && (
                                         <p className="text-red-500 text-sm">Debe ingresar las horas del servicio.</p>
                                     )}
@@ -148,9 +134,6 @@ export default function Resultados() {
                                             servicioData.kilometrosTrayecto === undefined || 
                                             servicioData.kilometrosTrayecto === null ||
                                             servicioData.kilometrosTrayecto < 0 ||
-                                            servicioData.kilometrosPosicionamiento === undefined || 
-                                            servicioData.kilometrosPosicionamiento === null ||
-                                            servicioData.kilometrosPosicionamiento < 0 ||
                                             servicioData.horasServicio === undefined ||
                                             servicioData.horasServicio === null ||
                                             servicioData.horasServicio < 0

@@ -22,26 +22,26 @@ export default function DatosGenerales() {
     // Handle radio button selection
     const handleTipoAutobusChange = (value: string) => {
         updateFormData({
-            tipoDeAutobus: value as "Menos de 22 plazas" | "De 22 a 35 plazas" | "De 36 a 55 plazas" | "Mas de 55 plazas"
+            tipoDeAutobus: value as "10 a 25 plazas" | "26 a 38 plazas" | "39 a 55 plazas" | "Mas de 55 plazas"
         });
 
         // Map the form value to the CSV column header
         let busType = "";
         switch (value) {
-            case "Menos de 22 plazas":
-                busType = "Menos de 22";
+            case "10 a 25 plazas":
+                busType = "10 a 25";
                 break;
-            case "De 22 a 35 plazas":
-                busType = "De 22 a 35";
+            case "26 a 38 plazas":
+                busType = "26 a 38";
                 break;
-            case "De 36 a 55 plazas":
-                busType = "De 36 a 55";
+            case "39 a 55 plazas":
+                busType = "39 a 55";
                 break;
             case "Mas de 55 plazas":
                 busType = "Mas de 55";
                 break;
             default:
-                busType = "Menos de 22";
+                busType = "10 a 25";
         }
 
         // Update the selected bus type in the context
@@ -100,18 +100,18 @@ export default function DatosGenerales() {
                         >
                             <div className="flex flex-col gap-2">
                                 <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="Menos de 22 plazas" id="option-one" className="h-4 w-4 border border-gray-300 rounded-full" />
-                                    <label htmlFor="option-one">Menos de 22 plazas</label>
+                                    <RadioGroupItem value="10 a 25 plazas" id="option-one" className="h-4 w-4 border border-gray-300 rounded-full" />
+                                    <label htmlFor="option-one">10 a 25 plazas</label>
                                 </div>
                                 <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="De 22 a 35 plazas" id="option-two" className="h-4 w-4 border border-gray-300 rounded-full" />
-                                    <label htmlFor="option-two">De 22 a 35 plazas</label>
+                                    <RadioGroupItem value="26 a 38 plazas" id="option-two" className="h-4 w-4 border border-gray-300 rounded-full" />
+                                    <label htmlFor="option-two">26 a 38 plazas</label>
                                 </div>
                             </div>
                             <div className="flex flex-col gap-2">
                                 <div className="flex items-center space-x-2">
-                                    <RadioGroupItem value="De 36 a 55 plazas" id="option-three" className="h-4 w-4 border border-gray-300 rounded-full" />
-                                    <label htmlFor="option-three">De 36 a 55 plazas</label>
+                                    <RadioGroupItem value="39 a 55 plazas" id="option-three" className="h-4 w-4 border border-gray-300 rounded-full" />
+                                    <label htmlFor="option-three">39 a 55 plazas</label>
                                 </div>
                                 <div className="flex items-center space-x-2">
                                     <RadioGroupItem value="Mas de 55 plazas" id="option-four" className="h-4 w-4 border border-gray-300 rounded-full" />
@@ -156,7 +156,7 @@ export default function DatosGenerales() {
             <SectionContainer subSectionTitle="Costes generales">
                 <div className="p-4 sm:p-10 flex justify-center">
                     <FormInput
-                        label="Costes generales (% sobre el coste total):"
+                        label="Costes indirectos (%, se aplican solo al coste por hora):"
                         name="costesGenerales"
                         value={formData.costesGenerales}
                         onChange={handleInputChange}

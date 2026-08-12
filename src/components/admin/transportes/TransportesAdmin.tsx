@@ -26,7 +26,7 @@ export default function TransportesAdmin() {
   // Transport data states
   const [transportData, setTransportData] = useState<TransportData | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const [selectedBusType, setSelectedBusType] = useState('Menos de 22')
+  const [selectedBusType, setSelectedBusType] = useState('10 a 25')
   const [currentData, setCurrentData] = useState<{[key: string]: any}>({})
   const [availableBusTypes, setAvailableBusTypes] = useState<string[]>([])
   const [availableFields, setAvailableFields] = useState<string[]>([])
@@ -86,9 +86,9 @@ export default function TransportesAdmin() {
           setAvailableFields(Object.keys(transportResult.data))
           
           // Set default selected bus type
-          if (busTypes.includes('Menos de 22')) {
-            setSelectedBusType('Menos de 22')
-            updateCurrentData(transportResult.data, 'Menos de 22')
+          if (busTypes.includes('10 a 25')) {
+            setSelectedBusType('10 a 25')
+            updateCurrentData(transportResult.data, '10 a 25')
           } else if (busTypes.length > 0) {
             setSelectedBusType(busTypes[0])
             updateCurrentData(transportResult.data, busTypes[0])

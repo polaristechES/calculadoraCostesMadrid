@@ -17,7 +17,7 @@ export function TransportDataProvider({ children }: { children: React.ReactNode 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [transportData, setTransportData] = useState<any>(null);
-  const [selectedBusType, setSelectedBusType] = useState<string>('Menos de 22');
+  const [selectedBusType, setSelectedBusType] = useState<string>('10 a 25');
   const [currentBusData, setCurrentBusData] = useState<any>(null);
   
   

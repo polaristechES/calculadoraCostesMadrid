@@ -8,23 +8,26 @@ import {
     costeCombustibleKm,
     costeMantenimientoKm,
     costeNeumaticosKm,
+    costeUreaKm,
     costeConductorHora,
     costeSeguroHora,
     costeAmortizacionHora,
+    costeFiscalHora,
     costeFinanciacionHora,
-    costesPorServicio
+    costesIndirectosHora,
+    costesPorServicio,
+    TOMA_Y_DEJE_HORAS,
+    TOMA_Y_DEJE_KM
 } from '../calculos'
 
 // Definición de tipos para las props
 interface ResultadosPorServicioProps {
     kilometrosTrayecto?: number;
-    kilometrosPosicionamiento?: number;
     horasServicio?: number;
 }
 
 export default function ResultadosPorServicio({
     kilometrosTrayecto = 1,
-    kilometrosPosicionamiento = 0,
     horasServicio = 1
 }: ResultadosPorServicioProps) {
     const { formData } = useTransportesForm();
@@ -37,26 +40,26 @@ export default function ResultadosPorServicio({
     const matchType = (busType: string) => {
         console.log('Matching bus type for:', busType);
         switch (busType) {
-            case "Menos de 22":
-                return "menos de 22";
+            case "10 a 25":
+                return "10 a 25";
                 break;
-            case "De 22 a 35":
-                return "22 a 35";
+            case "26 a 38":
+                return "26 a 38";
                 break;
-            case "De 36 a 55":
-                return "36 a 55";
+            case "39 a 55":
+                return "39 a 55";
                 break;
             case "Mas de 55":
                 return "más de 55";
                 break;
             default:
-                return "menos de 22";
+                return "10 a 25";
         }
     }
     // Calcular costes por km
     const calcularCostesPorKm = () => {
         if (!formData || !currentBusData) {
-            return { combustible: 0, neumaticos: 0, mantenimiento: 0 };
+            return { combustible: 0, neumaticos: 0, mantenimiento: 0, urea: 0 };
         }
 
         const kilometrosAnuales = formData.kilometrosAnuales || 0;
@@ -64,38 +67,72 @@ export default function ResultadosPorServicio({
         const costeNeumatico = formData.costeNeumatico || 0;
         const vidaUtilNeumatico = formData.vidaUtilNeumatico || 1;
         const mantenimientoAnual = formData.mantenimientoAnual || 0;
-        const numeroNeumaticos = typeof currentBusData['Numero Neumaticos'] === 'number'
-            ? currentBusData['Numero Neumaticos']
+        // Nombre de campo corregido para que coincida con el CSV ("Numero de neumaticos")
+        const numeroNeumaticos = typeof currentBusData['Numero de neumaticos'] === 'number'
+            ? currentBusData['Numero de neumaticos']
             : 6;
 
         const consumo = typeof currentBusData["Consumo medio (L)"] === 'number'
             ? currentBusData["Consumo medio (L)"]
             : 0;
 
+        // NUEVO (JUL_26): coste de disolución de urea/AdBlue, dato fijo por categoría
+        const costeUreaAnual = typeof currentBusData['Coste disolucion urea anual'] === 'number'
+            ? currentBusData['Coste disolucion urea anual']
+            : 0;
+
         return {
             combustible: costeCombustibleKm(costeDelCombustible, consumo),
             neumaticos: costeNeumaticosKm(costeNeumatico, numeroNeumaticos, vidaUtilNeumatico),
-            mantenimiento: kilometrosAnuales > 0 ? costeMantenimientoKm(mantenimientoAnual, kilometrosAnuales) : 0
+            mantenimiento: kilometrosAnuales > 0 ? costeMantenimientoKm(mantenimientoAnual, kilometrosAnuales) : 0,
+            urea: kilometrosAnuales > 0 ? costeUreaKm(costeUreaAnual, kilometrosAnuales) : 0
         };
     };
 
     // Calcular costes por hora
     const calcularCostesPorHora = () => {
         if (!formData) {
-            return { amortizacion: 0, financiacion: 0, personal: 0, seguros: 0 };
+            return { amortizacion: 0, financiacion: 0, personal: 0, seguros: 0, fiscal: 0, financiacionAproximada: false };
         }
 
         const costeDeAdquisicion = formData.costeDeAdquisicion || 0;
         const vidaUtil = formData.vidaUtil || 1;
+        const valorResidual = formData.valorResidual || 0;
         const costeFinanciacionTAE = formData.costeFinanciacionTAE || 0;
         const plazoFinanciacion = formData.plazoFinanciacion || 1;
         const seguroAnual = formData.seguroAnual || 0;
         const salarioAnualConductor = formData.salarioAnualConductor || 0;
         const horasAnualesTrabajadas = formData.horasAnualesTrabajadas || 1;
 
+        // NUEVO (JUL_26): costes fiscales, dato fijo por categoría
+        const costesFiscalesAnuales = currentBusData && typeof currentBusData['Costes fiscales anuales'] === 'number'
+            ? currentBusData['Costes fiscales anuales']
+            : 0;
+
+        // Financiación: valor EXACTO de AETRAM si el vehículo es "de fábrica" para la
+        // categoría seleccionada; aproximación (con aviso) si se ha personalizado.
+        const financiacionAnualExacta = currentBusData && typeof currentBusData['Financiacion anual AETRAM'] === 'number'
+            ? currentBusData['Financiacion anual AETRAM']
+            : null;
+
+        const datosVehiculoSonDeFabrica = currentBusData &&
+            costeDeAdquisicion === currentBusData['Coste adquisicion vehiculo'] &&
+            vidaUtil === currentBusData['Vida util del vehiculo'] &&
+            valorResidual === currentBusData['Valor residual (%)'] &&
+            costeFinanciacionTAE === currentBusData['Coste de la financiacion del vehiculo (TAE %)'] &&
+            plazoFinanciacion === currentBusData['Plazo financiacion'];
+
+        const usarValorExacto = datosVehiculoSonDeFabrica && financiacionAnualExacta !== null;
+
+        const financiacion = usarValorExacto
+            ? (financiacionAnualExacta as number) / horasAnualesTrabajadas
+            : costeFinanciacionHora(costeDeAdquisicion, valorResidual, costeFinanciacionTAE, plazoFinanciacion, horasAnualesTrabajadas);
+
         return {
-            amortizacion: costeAmortizacionHora(costeDeAdquisicion, vidaUtil, horasAnualesTrabajadas),
-            financiacion: costeFinanciacionHora(costeDeAdquisicion, costeFinanciacionTAE, plazoFinanciacion, vidaUtil, horasAnualesTrabajadas),
+            amortizacion: costeAmortizacionHora(costeDeAdquisicion, valorResidual, vidaUtil, horasAnualesTrabajadas),
+            financiacion,
+            financiacionAproximada: !usarValorExacto,
+            fiscal: costeFiscalHora(costesFiscalesAnuales, horasAnualesTrabajadas),
             personal: costeConductorHora(salarioAnualConductor, horasAnualesTrabajadas),
             seguros: costeSeguroHora(seguroAnual, horasAnualesTrabajadas)
         };
@@ -105,39 +142,52 @@ export default function ResultadosPorServicio({
     const costesPorKm = calcularCostesPorKm();
     const costesPorHora = calcularCostesPorHora();
 
-    // Costes unitarios totales
-    const costeKmTotal = costesPorKm.combustible + costesPorKm.mantenimiento + costesPorKm.neumaticos;
+    // Costes unitarios totales (directos, sin indirectos)
+    const costeKmTotal = costesPorKm.combustible + costesPorKm.mantenimiento + costesPorKm.neumaticos + costesPorKm.urea;
     const costeHoraTotal = costesPorHora.amortizacion + costesPorHora.financiacion +
-        costesPorHora.personal + costesPorHora.seguros;
+        costesPorHora.personal + costesPorHora.seguros + costesPorHora.fiscal;
     const costesGeneralesPorc = formData?.costesGenerales || 0;
+    const kilometrosAnuales = formData?.kilometrosAnuales || 0;
+    const horasAnualesTrabajadas = formData?.horasAnualesTrabajadas || 1;
 
-    // Calcular costes del servicio
+    // NUEVO (JUL_26): costes indirectos cargados íntegramente al coste/hora
+    const costesIndirectosHoraValor = costesIndirectosHora(
+        costeHoraTotal,
+        costeKmTotal,
+        kilometrosAnuales,
+        horasAnualesTrabajadas,
+        costesGeneralesPorc
+    );
+
+    // Calcular costes del servicio (incluye Toma y Deje fijo AETRAM: 1,5h / 30km)
     const costesServicio = costesPorServicio(
         costesPorKm.combustible,
         costesPorKm.mantenimiento,
         costesPorKm.neumaticos,
+        costesPorKm.urea,
         costesPorHora.personal,
         costesPorHora.seguros,
         costesPorHora.amortizacion,
         costesPorHora.financiacion,
+        costesPorHora.fiscal,
+        costesIndirectosHoraValor,
         kilometrosTrayecto,
-        kilometrosPosicionamiento,
-        horasServicio,
-        costesGeneralesPorc
+        horasServicio
     );
 
     // Totales por categoría (para el gráfico)
     const totalKilometricos = costesServicio.costeTotalCombustible +
         costesServicio.costeTotalMantenimiento +
-        costesServicio.costeTotalNeumaticos;
+        costesServicio.costeTotalNeumaticos +
+        costesServicio.costeTotalUrea;
 
     const totalHorarios = costesServicio.costeTotalAmortizacion +
         costesServicio.costeTotalFinanciacion +
         costesServicio.costeTotalConductor +
-        costesServicio.costeTotalSeguro;
+        costesServicio.costeTotalSeguro +
+        costesServicio.costeTotalFiscal;
 
-    const totalGenerales = costesServicio.costeTotalServicio -
-        (totalKilometricos + totalHorarios);
+    const totalGenerales = costesServicio.costeTotalIndirectos;
 
     // Calcular porcentajes para el gráfico y mostrar en resultados
     const total = costesServicio.costeTotalServicio;
@@ -151,10 +201,12 @@ export default function ResultadosPorServicio({
     const porcMantenimiento = total > 0 ? (costesServicio.costeTotalMantenimiento / total) * 100 : 0;
     const porcCombustible = total > 0 ? (costesServicio.costeTotalCombustible / total) * 100 : 0;
     const porcNeumaticos = total > 0 ? (costesServicio.costeTotalNeumaticos / total) * 100 : 0;
+    const porcUrea = total > 0 ? (costesServicio.costeTotalUrea / total) * 100 : 0;
     const porcFinancieros = total > 0 ? (costesServicio.costeTotalFinanciacion / total) * 100 : 0;
     const porcSeguros = total > 0 ? (costesServicio.costeTotalSeguro / total) * 100 : 0;
     const porcAmortizacion = total > 0 ? (costesServicio.costeTotalAmortizacion / total) * 100 : 0;
     const porcConductor = total > 0 ? (costesServicio.costeTotalConductor / total) * 100 : 0;
+    const porcFiscal = total > 0 ? (costesServicio.costeTotalFiscal / total) * 100 : 0;
 
     // Fecha actual para el encabezado
     const currentYear = new Date().getFullYear();
@@ -172,9 +224,9 @@ export default function ResultadosPorServicio({
 Resultado del cálculo de costes
 ---------------------------------------
 Costes calculados para un servicio de:
-${kilometrosTrayecto} km con pasajeros, ${kilometrosPosicionamiento} km de posicionamiento, y ${horasServicio} horas,
+${kilometrosTrayecto} km con pasajeros y ${horasServicio} horas (+ Toma y deje: ${TOMA_Y_DEJE_KM} km / ${TOMA_Y_DEJE_HORAS} h),
 en un vehículo de ${matchType(selectedBusType)} plazas.
-
+${costesPorHora.financiacionAproximada ? '\n(*) Financiación aproximada: los datos del vehículo han sido personalizados.\n' : ''}
 Coste total del trayecto: ${costesServicio.costeTotalServicio.toFixed(2)} euros (100%)
 
 Costes por Km (${porcKilometricos.toFixed(1)}%)
@@ -182,6 +234,7 @@ Costes por Km (${porcKilometricos.toFixed(1)}%)
 Coste de mantenimiento: ${costesServicio.costeTotalMantenimiento.toFixed(2)} euros
 Coste del combustible: ${costesServicio.costeTotalCombustible.toFixed(2)} euros
 Coste de neumáticos: ${costesServicio.costeTotalNeumaticos.toFixed(2)} euros
+Coste de urea/AdBlue: ${costesServicio.costeTotalUrea.toFixed(2)} euros
 
 Costes por Hora (${porcHorarios.toFixed(1)}%)
 -----------------
@@ -189,8 +242,9 @@ Costes financieros: ${costesServicio.costeTotalFinanciacion.toFixed(2)} euros
 Coste de seguros: ${costesServicio.costeTotalSeguro.toFixed(2)} euros
 Coste de amortización: ${costesServicio.costeTotalAmortizacion.toFixed(2)} euros
 Coste del conductor: ${costesServicio.costeTotalConductor.toFixed(2)} euros
+Costes fiscales: ${costesServicio.costeTotalFiscal.toFixed(2)} euros
 
-Costes generales: (${porcGenerales.toFixed(1)}%) ${totalGenerales.toFixed(2)} euros
+Costes indirectos: (${porcGenerales.toFixed(1)}%) ${totalGenerales.toFixed(2)} euros
 ---------------------------------------
         `;
 
@@ -220,11 +274,13 @@ Costes generales: (${porcGenerales.toFixed(1)}%) ${totalGenerales.toFixed(2)} eu
                 { nombre: "Mantenimiento", porcentaje: porcMantenimiento, color: '#CC0000' },
                 { nombre: "Combustible", porcentaje: porcCombustible, color: '#00CC00' },
                 { nombre: "Neumáticos", porcentaje: porcNeumaticos, color: '#0000CC' },
+                { nombre: "Urea/AdBlue", porcentaje: porcUrea, color: '#CCCC00' },
                 { nombre: "Financieros", porcentaje: porcFinancieros, color: '#888888' },
                 { nombre: "Seguros", porcentaje: porcSeguros, color: '#FF00FF' },
                 { nombre: "Amortización", porcentaje: porcAmortizacion, color: '#00FFFF' },
                 { nombre: "Conductor", porcentaje: porcConductor, color: '#333333' },
-                { nombre: "Generales", porcentaje: porcGenerales, color: '#880000' }
+                { nombre: "Fiscales", porcentaje: porcFiscal, color: '#FFA500' },
+                { nombre: "Indirectos", porcentaje: porcGenerales, color: '#880000' }
             ];
             
             // Función para crear un sector del gráfico
@@ -427,9 +483,16 @@ Costes generales: (${porcGenerales.toFixed(1)}%) ${totalGenerales.toFixed(2)} eu
 
                     <div className="text-sm mb-4 border-b border-dashed border-gray-300 pb-2">
                         <p>Costes calculados para un servicio de:</p>
-                        <p>{kilometrosTrayecto} km con pasajeros, {kilometrosPosicionamiento} km de posicionamiento, y {horasServicio} horas,</p>
+                        <p>{kilometrosTrayecto} km con pasajeros y {horasServicio} horas</p>
+                        <p>(+ Toma y deje: {TOMA_Y_DEJE_KM} km / {TOMA_Y_DEJE_HORAS} h)</p>
                         <p>en un vehículo de {matchType(selectedBusType)} plazas.</p>
                     </div>
+
+                    {costesPorHora.financiacionAproximada && (
+                        <div className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded p-2 mb-3">
+                            ⚠️ Los datos del vehículo se han personalizado, así que el coste de financiación es una <strong>aproximación</strong> (puede diferir ligeramente de la cifra oficial de referencia).
+                        </div>
+                    )}
 
                     <div className="flex justify-between font-semibold mb-2">
                         <span>Coste total del trayecto:</span>
@@ -457,6 +520,10 @@ Costes generales: (${porcGenerales.toFixed(1)}%) ${totalGenerales.toFixed(2)} eu
                                 <span>Coste de neumáticos:</span>
                                 <span>{costesServicio.costeTotalNeumaticos.toFixed(2)} euros</span>
                             </div>
+                            <div className="flex justify-between">
+                                <span>Coste de urea/AdBlue:</span>
+                                <span>{costesServicio.costeTotalUrea.toFixed(2)} euros</span>
+                            </div>
                         </div>
 
                         <div className="border-b border-dashed border-gray-300 pb-1 mb-2">
@@ -482,11 +549,15 @@ Costes generales: (${porcGenerales.toFixed(1)}%) ${totalGenerales.toFixed(2)} eu
                                 <span>Coste del conductor:</span>
                                 <span>{costesServicio.costeTotalConductor.toFixed(2)} euros</span>
                             </div>
+                            <div className="flex justify-between">
+                                <span>Costes fiscales:</span>
+                                <span>{costesServicio.costeTotalFiscal.toFixed(2)} euros</span>
+                            </div>
                         </div>
 
                         <div className="border-b border-dashed border-gray-300 pb-1 mb-2">
                             <div className="flex justify-between">
-                                <span>Costes generales: ({porcGenerales.toFixed(1)}%)</span>
+                                <span>Costes indirectos: ({porcGenerales.toFixed(1)}%)</span>
                                 <span>{totalGenerales.toFixed(2)} euros</span>
                             </div>
                         </div>
@@ -560,11 +631,13 @@ Costes generales: (${porcGenerales.toFixed(1)}%) ${totalGenerales.toFixed(2)} eu
                                             { nombre: "Mantenimiento", porcentaje: porcMantenimiento, color: '#CC0000' },
                                             { nombre: "Combustible", porcentaje: porcCombustible, color: '#00CC00' },
                                             { nombre: "Neumáticos", porcentaje: porcNeumaticos, color: '#0000CC' },
+                                            { nombre: "Urea/AdBlue", porcentaje: porcUrea, color: '#CCCC00' },
                                             { nombre: "Financieros", porcentaje: porcFinancieros, color: '#888888' },
                                             { nombre: "Seguros", porcentaje: porcSeguros, color: '#FF00FF' },
                                             { nombre: "Amortización", porcentaje: porcAmortizacion, color: '#00FFFF' },
                                             { nombre: "Conductor", porcentaje: porcConductor, color: '#333333' },
-                                            { nombre: "Generales", porcentaje: porcGenerales, color: '#880000' }
+                                            { nombre: "Fiscales", porcentaje: porcFiscal, color: '#FFA500' },
+                                            { nombre: "Indirectos", porcentaje: porcGenerales, color: '#880000' }
                                         ];
 
                                         // Filtramos los sectores con valor > 0 y los ordenamos de mayor a menor
@@ -606,6 +679,10 @@ Costes generales: (${porcGenerales.toFixed(1)}%) ${totalGenerales.toFixed(2)} eu
                             <span>Neumáticos</span>
                         </div>
                         <div className="flex items-center">
+                            <div className="w-4 h-4 bg-[#CCCC00] mr-2"></div>
+                            <span>Urea/AdBlue</span>
+                        </div>
+                        <div className="flex items-center">
                             <div className="w-4 h-4 bg-[#888888] mr-2"></div>
                             <span>Financieros</span>
                         </div>
@@ -622,8 +699,12 @@ Costes generales: (${porcGenerales.toFixed(1)}%) ${totalGenerales.toFixed(2)} eu
                             <span>Conductor</span>
                         </div>
                         <div className="flex items-center">
+                            <div className="w-4 h-4 bg-[#FFA500] mr-2"></div>
+                            <span>Fiscales</span>
+                        </div>
+                        <div className="flex items-center">
                             <div className="w-4 h-4 bg-[#880000] mr-2"></div>
-                            <span>Generales</span>
+                            <span>Indirectos</span>
                         </div>
                     </div>
 
