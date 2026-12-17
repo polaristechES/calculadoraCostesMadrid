@@ -3,18 +3,18 @@ Salario anual conductor,46477.82,46477.82,46477.82,46477.82
 Hora trabajo anuales,1792,1792,1792,1792
 Costes generales (%),15,15,15,15
 Kilometros recorridos por vehiculo,40000,50000,65000,75000
-Coste adquisicion vehiculo,84940.91,166325.40,244715.39,276886.50
+Coste adquisicion vehiculo,85110.79,166658.05,245204.82,277440.27
 Vida util del vehiculo,12,12,12,12
 Valor residual (%),20,20,20,20
-Coste de la financiacion del vehiculo (TAE %),5.11,5.11,5.11,5.11
+Coste de la financiacion del vehiculo (TAE %),5.63,5.63,5.63,5.63
 Plazo financiacion,5,5,5,5
-Financiacion anual AETRAM,1078.01,2110.89,3105.77,3517.41
-Coste anual mantenimiento,3078.96,6279.80,11174.09,13566.68
+Financiacion anual AETRAM,1193.86,2337.74,3439.54,3895.42
+Coste anual mantenimiento,3100.51,6323.76,11252.31,13661.65
 Consumo medio (L),15.5,22,32,33
-Coste combustible (€/L),1.39,1.39,1.39,1.39
+Coste combustible (€/L),1.67,1.67,1.67,1.67
 Coste anual seguro,2199.74,2567.20,3114.44,3661.57
-Coste cada neumatico,435.41,532.80,603.25,727.03
+Coste cada neumatico,436.28,533.87,604.46,728.48
 Vida util de cada neumatico (Km),70000,70000,70000,70000
 Numero de neumaticos,6,6,6,8
 Costes fiscales anuales,765.87,1008.43,1198.05,1263.31
-Coste disolucion urea anual,236.64,480.62,773.55,920.45
+Coste disolucion urea anual,240.61,407.49,655.87,873.19

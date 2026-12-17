@@ -213,8 +213,8 @@ export default function ResultadosPorServicio({
 
     // Tipo de vehículo
     const tipoVehiculo = currentBusData ?
-        (typeof currentBusData['Tipo'] === 'string' ? currentBusData['Tipo'] : 'menos de 22') :
-        'menos de 22';
+        (typeof currentBusData['Tipo'] === 'string' ? currentBusData['Tipo'] : '10 a 25') :
+        '10 a 25';
 
     // Funciones para copiar al portapapeles
     const copiarTexto = () => {
