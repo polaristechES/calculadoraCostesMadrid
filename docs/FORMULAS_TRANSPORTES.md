@@ -196,10 +196,10 @@ COSTE TOTAL = (Coste/hora total × Horas del servicio) + (Coste/km total × Km d
 - Km del servicio: 250 + 30 = 280 km
 
 ```
-COSTE TOTAL = (52,56 × 7,5) + (0,83 × 280) = 394,20 + 232,40 = 626,60 €
+COSTE TOTAL = (52,56 × 6) + (0,83 × 250) + Toma y deje 103,68 = 315,36 + 207,50 + 103,68 = 626,54 €
 ```
 
-> Con los valores redondeados a 2 decimales. La calculadora no redondea los costes unitarios y da 626,05 € para este mismo servicio.
+> Con los valores redondeados a 2 decimales de la Tabla 1 del PDF (Toma y deje = 1,5 h × coste/hora + 30 km × coste/km = 103,68 €). La calculadora no redondea los costes unitarios y da 626,05 € para este mismo servicio.
 
 ---
 
