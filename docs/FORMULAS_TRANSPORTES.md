@@ -5,7 +5,7 @@
 
 **Comunidad de Madrid - Observatorio de Costes del Transporte**
 
-*Actualizado JUL_26 según Estudios Internos AETRAM (COVIMAD Julio 2026)*
+*Actualizado OCT_26: valores AETRAM (COVIMAD Julio 2026) actualizados con los índices de ACOTRAVI nº 47 (Octubre 2026)*
 
 </div>
 
@@ -22,6 +22,7 @@
 7. [Toma y Deje](#toma-y-deje)
 8. [Cálculo del Coste Total del Servicio](#cálculo-del-coste-total-del-servicio)
 9. [Resumen de Fórmulas](#resumen-de-fórmulas)
+10. [Actualización trimestral (ACOTRAVI)](#actualización-trimestral-acotravi)
 
 ---
 
@@ -189,14 +190,15 @@ COSTE TOTAL = (Coste/hora total × Horas del servicio) + (Coste/km total × Km d
 
 ### EJEMPLO (categoría > 55 plazas, servicio de 6h y 250km)
 
-- Coste/hora directo + indirectos: 51,69 €/h
-- Coste/km: 0,73 €/km
-- Horas del servicio: 6 + 1,5 = 7,5 h
-- Km del servicio: 250 + 30 = 280 km
+- Coste/hora directo + indirectos: 52,56 €/h
+- Coste/km: 0,83 €/km
+- Toma y deje (fijo por servicio, 1,5 h y 30 km): 103,68 €
 
 ```
-COSTE TOTAL = (51,69 × 7,5) + (0,73 × 280) = 387,68 + 204,40 = 592,08 €
+COSTE TOTAL = (52,56 × 6) + (0,83 × 250) + Toma y deje 103,68 = 315,36 + 207,50 + 103,68 = 626,54 €
 ```
+
+> Con los valores redondeados a 2 decimales de la Tabla 1 del PDF (el Toma y deje se calcula sin redondear: 1,5 h × coste/hora + 30 km × coste/km). La calculadora no redondea los costes unitarios y da 626,05 € para este mismo servicio.
 
 ---
 
@@ -230,6 +232,42 @@ COSTE TOTAL = (51,69 × 7,5) + (0,73 × 280) = 387,68 + 204,40 = 592,08 €
 
 ---
 
+## ACTUALIZACIÓN TRIMESTRAL (ACOTRAVI)
+
+**NUEVO OCT_26**, a petición de AETRAM: los valores de partida de AETRAM (COVIMAD Julio 2026) se
+actualizan cada trimestre con los porcentajes y criterios que publica el Ministerio en el
+Observatorio de Costes del Transporte Discrecional de Viajeros en Autocar (ACOTRAVI, trimestral
+desde 2025). Ni las fórmulas ni las hipótesis técnicas (horas, km, consumo, vida útil, valor
+residual, plazo, % de indirectos) cambian: solo se actualizan los precios.
+
+| Dato del CSV (`dataCovimad.csv`) | Criterio ACOTRAVI | Periodicidad |
+|---|---|---|
+| Coste adquisición vehículo | Variación del IPRI "fabricación de vehículos de motor" | Trimestral |
+| TAE financiación | TAE del Banco de España (préstamos a sociedades no financieras) + 1 punto: se toma el interés que publica ACOTRAVI | Trimestral |
+| Financiación anual AETRAM | Valor AETRAM × (fórmula con datos nuevos / fórmula con datos anteriores), para conservar el ajuste de AETRAM | Trimestral |
+| Coste anual seguro | Variación del IPC "seguros de vehículos de motor" | Trimestral |
+| Coste cada neumático | Variación del IPC "neumáticos" | Trimestral |
+| Coste anual mantenimiento | Variación del IPC "mantenimiento y reparación de vehículos personales" | Trimestral |
+| Coste disolución urea anual | Valor publicado por ACOTRAVI para cada categoría (coste anual sin IVA), que el Ministerio actualiza con el IPC "mantenimiento y reparación de vehículos personales" | Trimestral |
+| Coste combustible (€/L) | Variación del precio medio del gasóleo (Ministerio para la Transición Ecológica) | Trimestral |
+| Salario anual conductor | Variación media interanual del coste laboral por trabajador (ETCL, transporte terrestre) | Anual (primer observatorio del año) |
+| Costes fiscales anuales | Variación interanual del IPC general | Anual (primer observatorio del año) |
+
+### Actualización OCT_26 (ACOTRAVI nº 47, variaciones del 3er trimestre de 2026)
+
+| Dato | Variación aplicada |
+|---|---|
+| Coste adquisición vehículo | +0,2 % (IPRI) |
+| TAE financiación | 5,11 % → 5,63 % |
+| Coste anual seguro | 0,0 % |
+| Coste cada neumático | +0,2 % |
+| Coste anual mantenimiento | +0,7 % |
+| Coste disolución urea anual | Valor de ACOTRAVI nº 47: 240,61 / 407,49 / 655,87 / 873,19 € (10-25 / 26-38 / 39-55 / +55). Sustituye a los valores anteriores del CSV (236,64 / 480,62 / 773,55 / 920,45 €), que no coincidían con el PDF de julio |
+| Coste combustible (€/L) | +19,95 % (gasóleo: 1,5626 €/L de media en junio → 1,8744 €/L a 1 de octubre): 1,39 → 1,67 €/L |
+| Salario conductor y costes fiscales | Sin cambio (se actualizan en el primer observatorio de 2027) |
+
+---
+
 <div align="center">
 
 ## CONTACTO Y SOPORTE
@@ -240,6 +278,6 @@ Comunidad de Madrid
 ---
 
 *Este documento es parte de la Calculadora de Costes de Transporte*  
-*Actualizado JUL_26 según Estudios Internos AETRAM (COVIMAD Julio 2026)*
+*Actualizado OCT_26: valores AETRAM (COVIMAD Julio 2026) actualizados con los índices de ACOTRAVI nº 47 (Octubre 2026)*
 
 </div>
